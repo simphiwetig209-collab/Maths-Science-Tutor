@@ -61,18 +61,6 @@ router.get("/topics", async (req, res) => {
       res.status(400).json({ error: "termId is required" });
       return;
     }
-    const topics = await db
-      .select({
-        id: topicsTable.id,
-        termId: topicsTable.termId,
-        name: topicsTable.name,
-        order: topicsTable.order,
-        questionCount: questionsTable.id,
-      })
-      .from(topicsTable)
-      .where(eq(topicsTable.termId, termId))
-      .orderBy(topicsTable.order);
-
     const fullTopics = await db
       .select()
       .from(topicsTable)
