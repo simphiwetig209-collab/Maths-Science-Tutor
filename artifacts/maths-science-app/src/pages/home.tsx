@@ -29,7 +29,7 @@ export default function Home() {
               CAPS Curriculum Aligned
             </div>
             <h1 className="font-display text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-foreground">
-              Master <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Maths</span> & <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-500">Science</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Pop</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-500">corn</span>
             </h1>
             <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
               Interactive classwork, step-by-step solutions, and timed exams designed to help South African students ace their finals.

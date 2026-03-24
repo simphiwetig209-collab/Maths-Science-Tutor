@@ -38,7 +38,7 @@ export function LayoutWrapper({
                   <div className="bg-primary text-primary-foreground p-1.5 rounded-lg">
                     <BookOpen className="w-5 h-5" />
                   </div>
-                  IgniteEd
+                  Popcorn
                 </Link>
               )}
             </div>
