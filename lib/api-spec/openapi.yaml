@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Maths & Science App API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: curriculum
+    description: Curriculum content - grades, subjects, terms, topics
+  - name: questions
+    description: Questions for classwork and exams
+  - name: progress
+    description: User progress tracking
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +28,234 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /grades:
+    get:
+      operationId: listGrades
+      tags: [curriculum]
+      summary: List all grades
+      responses:
+        "200":
+          description: List of grades
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  grades:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Grade"
+                required: [grades]
+
+  /subjects:
+    get:
+      operationId: listSubjects
+      tags: [curriculum]
+      summary: List subjects optionally filtered by grade
+      parameters:
+        - name: gradeId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subjects:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Subject"
+                required: [subjects]
+
+  /terms:
+    get:
+      operationId: listTerms
+      tags: [curriculum]
+      summary: List terms for a subject in a grade
+      parameters:
+        - name: gradeId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of terms with topics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  terms:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Term"
+                required: [terms]
+
+  /topics:
+    get:
+      operationId: listTopics
+      tags: [curriculum]
+      summary: List topics for a term
+      parameters:
+        - name: termId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Topics with lessons
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  topics:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Topic"
+                required: [topics]
+
+  /topics/{topicId}:
+    get:
+      operationId: getTopic
+      tags: [curriculum]
+      summary: Get a topic with full lesson content
+      parameters:
+        - name: topicId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full topic with lesson content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopicDetail"
+
+  /questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions for a topic
+      parameters:
+        - name: topicId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [classwork, exam]
+      responses:
+        "200":
+          description: Questions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  questions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Question"
+                required: [questions]
+
+  /exam/start:
+    post:
+      operationId: startExam
+      tags: [questions]
+      summary: Start a timed exam for a term
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartExamRequest"
+      responses:
+        "200":
+          description: Exam session with questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSession"
+
+  /exam/submit:
+    post:
+      operationId: submitExam
+      tags: [questions]
+      summary: Submit exam answers and get results
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitExamRequest"
+      responses:
+        "200":
+          description: Exam results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamResult"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get progress for a grade and subject
+      parameters:
+        - name: gradeId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+
+    post:
+      operationId: saveProgress
+      tags: [progress]
+      summary: Save topic progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveProgressRequest"
+      responses:
+        "200":
+          description: Progress saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +263,304 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Grade:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        number:
+          type: integer
+      required: [id, name, number]
+
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        gradeId:
+          type: string
+        color:
+          type: string
+        icon:
+          type: string
+      required: [id, name, gradeId, color, icon]
+
+    Term:
+      type: object
+      properties:
+        id:
+          type: string
+        number:
+          type: integer
+        name:
+          type: string
+        gradeId:
+          type: string
+        subjectId:
+          type: string
+        topicCount:
+          type: integer
+        durationWeeks:
+          type: integer
+      required: [id, number, name, gradeId, subjectId, topicCount, durationWeeks]
+
+    Topic:
+      type: object
+      properties:
+        id:
+          type: string
+        termId:
+          type: string
+        name:
+          type: string
+        order:
+          type: integer
+        questionCount:
+          type: integer
+        completed:
+          type: boolean
+      required: [id, termId, name, order, questionCount, completed]
+
+    TopicDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        termId:
+          type: string
+        name:
+          type: string
+        order:
+          type: integer
+        summary:
+          type: string
+        keyFormulas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Formula"
+        tips:
+          type: array
+          items:
+            type: string
+        workedExamples:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkedExample"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+      required: [id, termId, name, order, summary, keyFormulas, tips, workedExamples, questions]
+
+    Formula:
+      type: object
+      properties:
+        name:
+          type: string
+        expression:
+          type: string
+        description:
+          type: string
+      required: [name, expression, description]
+
+    WorkedExample:
+      type: object
+      properties:
+        id:
+          type: string
+        problem:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/Step"
+        finalAnswer:
+          type: string
+      required: [id, problem, steps, finalAnswer]
+
+    Step:
+      type: object
+      properties:
+        stepNumber:
+          type: integer
+        description:
+          type: string
+        expression:
+          type: string
+        explanation:
+          type: string
+      required: [stepNumber, description, expression, explanation]
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: string
+        topicId:
+          type: string
+        type:
+          type: string
+          enum: [multiple_choice, short_answer, calculation]
+        questionText:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: string
+        hint:
+          type: string
+        explanation:
+          type: string
+        marks:
+          type: integer
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+      required: [id, topicId, type, questionText, correctAnswer, hint, explanation, marks, difficulty]
+
+    StartExamRequest:
+      type: object
+      properties:
+        termId:
+          type: string
+        sessionId:
+          type: string
+      required: [termId, sessionId]
+
+    ExamSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        termId:
+          type: string
+        termName:
+          type: string
+        durationMinutes:
+          type: integer
+        totalMarks:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+      required: [sessionId, termId, termName, durationMinutes, totalMarks, questions]
+
+    SubmitExamRequest:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        termId:
+          type: string
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerEntry"
+        timeTakenSeconds:
+          type: integer
+      required: [sessionId, termId, answers, timeTakenSeconds]
+
+    AnswerEntry:
+      type: object
+      properties:
+        questionId:
+          type: string
+        answer:
+          type: string
+      required: [questionId, answer]
+
+    ExamResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        termId:
+          type: string
+        score:
+          type: integer
+        totalMarks:
+          type: integer
+        percentage:
+          type: number
+        timeTakenSeconds:
+          type: integer
+        passed:
+          type: boolean
+        questionResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionResult"
+      required: [sessionId, termId, score, totalMarks, percentage, timeTakenSeconds, passed, questionResults]
+
+    QuestionResult:
+      type: object
+      properties:
+        questionId:
+          type: string
+        correct:
+          type: boolean
+        studentAnswer:
+          type: string
+        correctAnswer:
+          type: string
+        marks:
+          type: integer
+        marksAwarded:
+          type: integer
+        explanation:
+          type: string
+      required: [questionId, correct, studentAnswer, correctAnswer, marks, marksAwarded, explanation]
+
+    Progress:
+      type: object
+      properties:
+        gradeId:
+          type: string
+        subjectId:
+          type: string
+        completedTopics:
+          type: array
+          items:
+            type: string
+        examScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamScore"
+      required: [gradeId, subjectId, completedTopics, examScores]
+
+    ExamScore:
+      type: object
+      properties:
+        termId:
+          type: string
+        score:
+          type: integer
+        totalMarks:
+          type: integer
+        percentage:
+          type: number
+        date:
+          type: string
+      required: [termId, score, totalMarks, percentage, date]
+
+    SaveProgressRequest:
+      type: object
+      properties:
+        gradeId:
+          type: string
+        subjectId:
+          type: string
+        topicId:
+          type: string
+        completed:
+          type: boolean
+      required: [gradeId, subjectId, topicId, completed]

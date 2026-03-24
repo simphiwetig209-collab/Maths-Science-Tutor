@@ -1,0 +1,24 @@
+packages:
+  "framer-motion": "For page transitions and list staggering animations"
+  "react-latex-next": "For rendering math and science formulas"
+  "katex": "Peer dependency for react-latex-next"
+  "uuid": "For generating unique exam session IDs"
+  "@types/uuid": "Types for uuid"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+
+images:
+  - path: "artifacts/maths-science-app/public/images/hero-bg.png"
+    description: "Abstract geometric background with glowing mathematical symbols, sine waves, and atomic structures in deep indigo and bright cyan, 3d render style, modern educational feel"
+    aspect_ratio: "16:9"
+  - path: "artifacts/maths-science-app/public/images/math-abstract.png"
+    description: "Abstract mathematical shapes, geometric patterns, glowing lines, teal and blue gradient background"
+    aspect_ratio: "16:9"
+  - path: "artifacts/maths-science-app/public/images/science-abstract.png"
+    description: "Abstract atomic structures, molecules, energy waves, orange and purple gradient background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Assuming Katex CSS is imported in index.css for math rendering to work correctly.
+  - Using generated API hooks from @workspace/api-client-react.
+  - Exam session IDs are generated client-side using uuid.

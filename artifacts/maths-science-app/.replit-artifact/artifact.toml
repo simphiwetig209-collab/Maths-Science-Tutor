@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Maths & Science Grade 10-12"
+version = "1.0.0"
+id = "artifacts/maths-science-app"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21334
+
+[services.development]
+run = "pnpm --filter @workspace/maths-science-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/maths-science-app", "run", "build" ]
+publicDir = "artifacts/maths-science-app/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21334"
+BASE_PATH = "/"
